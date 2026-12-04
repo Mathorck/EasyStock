@@ -38,7 +38,7 @@ jobs:
           path: "**/build/reports/tests/"
 
   build:
-    name: Build APK
+    name: Build APK and AAB
     needs: test
     runs-on: ubuntu-latest
     steps:
@@ -70,21 +70,24 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
-      - name: Build signed release APK
+      - name: Build signed release APK and AAB
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: >
-          ./gradlew :androidApp:assembleRelease
+          ./gradlew :androidApp:assembleRelease :androidApp:bundleRelease
           -PappVersionName=${{ steps.version.outputs.name }}
           -PappVersionCode=${{ steps.version.outputs.code }}
 
-      - name: Rename APK and add checksum
+      - name: Rename APK and AAB, add checksum
         run: |
-          mkdir dist
+          mkdir dist aab
           cp androidApp/build/outputs/apk/release/androidApp-release.apk "dist/EasyStock-$GITHUB_REF_NAME.apk"
-          cd dist && sha256sum *.apk > "EasyStock-$GITHUB_REF_NAME.apk.sha256"
+          cd dist && sha256sum *.apk > "EasyStock-$GITHUB_REF_NAME.apk.sha256" && cd ..
+          # The AAB is for the Play Console upload, not attached to the GitHub release
+          cp androidApp/build/outputs/bundle/release/androidApp-release.aab "aab/EasyStock-$GITHUB_REF_NAME.aab"
+          cp androidApp/build/outputs/mapping/release/mapping.txt aab/mapping.txt
 
       - name: Remove keystore
         if: always()
@@ -94,6 +97,12 @@ jobs:
         with:
           name: apk
           path: dist/
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aab
+          path: aab/
           if-no-files-found: error
 
   release:
@@ -128,3 +137,65 @@ jobs:
           body_path: RELEASE_NOTES.md
           files: dist/*
           prerelease: ${{ contains(github.ref_name, '-') }}
+
+  play:
+    name: Publish to Google Play
+    # Stable tags only: a pre-release shares the versionCode of its final version, Play would refuse the final one
+    if: ${{ !contains(github.ref_name, '-') }}
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the Play service account
+        id: check
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::warning::Secret PLAY_SERVICE_ACCOUNT_JSON is missing, Google Play upload skipped, see README > Releases"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.enabled == 'true'
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        if: steps.check.outputs.enabled == 'true'
+        with:
+          name: aab
+          path: aab/
+
+      - name: Generate release notes
+        if: steps.check.outputs.enabled == 'true'
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: --latest --strip all
+        env:
+          OUTPUT: RELEASE_NOTES.md
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Write the "What's new" text
+        if: steps.check.outputs.enabled == 'true'
+        env:
+          PLAY_LANGUAGE: ${{ vars.PLAY_LANGUAGE || 'en-US' }}
+        run: |
+          # Play wants plain text, at most 500 characters per language
+          mkdir whatsnew
+          sed -E -e '/^#/d' -e 's/\[([^]]*)\]\([^)]*\)/\1/g' -e 's/[*_`]//g' -e 's/^- /• /' RELEASE_NOTES.md \
+            | sed '/./,$!d' | python3 -c 'import sys; sys.stdout.write(sys.stdin.read()[:500])' > "whatsnew/whatsnew-$PLAY_LANGUAGE"
+          cat "whatsnew/whatsnew-$PLAY_LANGUAGE"
+
+      - uses: r0adkll/upload-google-play@v1
+        if: steps.check.outputs.enabled == 'true'
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ch.mathorck.easystock
+          releaseFiles: aab/EasyStock-${{ github.ref_name }}.aab
+          mappingFile: aab/mapping.txt
+          whatsNewDirectory: whatsnew
+          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          status: ${{ vars.PLAY_STATUS || 'completed' }}
