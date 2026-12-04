@@ -3,7 +3,6 @@ package ch.mathorck.easystock.sync
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import android.content.pm.ServiceInfo
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
@@ -58,10 +57,7 @@ class BackgroundSyncWorker(context: Context, params: WorkerParameters) : Corouti
             .setOngoing(true)
             .setSilent(true)
             .build()
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ForegroundInfo(PUSH_NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-        } else {
-            ForegroundInfo(PUSH_NOTIFICATION_ID, notification)
-        }
+        // Untyped: only Android 11 and older start it as a foreground service, where no type is needed
+        return ForegroundInfo(PUSH_NOTIFICATION_ID, notification)
     }
 }

@@ -424,7 +424,7 @@ Open points (push)
   `composables/server/PushRow.kt`.
 * The Account screen lists the installed distributors; the user turns push on and picks one in a dialog (always a
   choice, even with one app). Without a distributor it says the 15-minute background sync is used.
-* A push message enqueues a one-off expedited WorkManager job (`enqueuePushSync`, unique name `easystock-push-sync`, `KEEP` so a burst gives one job, network required, `RUN_AS_NON_EXPEDITED_WORK_REQUEST` when the quota is spent) and nothing else: its content is ignored. It reuses `BackgroundSyncWorker` (same engine, same outcome mapping). On Android 11 and older it runs as a foreground service with a quiet notification (channel `push_sync`, min importance, `FOREGROUND_SERVICE_DATA_SYNC`). Logout, leave, revoked session and reset cancel it with the periodic job.
+* A push message enqueues a one-off expedited WorkManager job (`enqueuePushSync`, unique name `easystock-push-sync`, `KEEP` so a burst gives one job, network required, `RUN_AS_NON_EXPEDITED_WORK_REQUEST` when the quota is spent) and nothing else: its content is ignored. It reuses `BackgroundSyncWorker` (same engine, same outcome mapping). On Android 11 and older it runs as a foreground service with a quiet notification (channel `push_sync`, min importance, untyped foreground service: no `FOREGROUND_SERVICE_DATA_SYNC`, which Play would make us declare). Logout, leave, revoked session and reset cancel it with the periodic job.
 * The opt-in and the address the server confirmed are kept in `noBackupFilesDir/unifiedpush.json`, not in the
   database (no schema change) and never in an Android backup. Every wipe (logout, revoked session, reset) unregisters
   from the distributor and deletes that file, without network.
