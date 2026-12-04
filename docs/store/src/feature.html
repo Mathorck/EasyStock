@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;width:1024px;height:500px;overflow:hidden}
+  body{background:radial-gradient(ellipse 90% 120% at 30% 50%,#425b3c 0%,#31442d 55%,#26361f 100%);
+       font-family:Roboto,"Noto Sans",sans-serif;color:#f6efe2;display:flex;align-items:center;justify-content:center;gap:56px}
+  img{width:200px;height:200px;border-radius:44px;box-shadow:0 20px 50px rgba(0,0,0,.4),0 0 0 2px #4d5c47}
+  h1{margin:0;font-size:92px;font-weight:700;letter-spacing:-2px;line-height:1}
+  h1 span{color:#e3bf88}
+  p{margin:20px 0 0;font-size:34px;line-height:1.3;color:#d9d3c4;white-space:pre-line}
+</style></head><body>
+  <img src="../../images/icon.svg">
+  <div><h1>Easy<span>Stock</span></h1><p id="p"></p></div>
+<script>document.getElementById('p').textContent=new URLSearchParams(location.search).get('p');</script>
+</body></html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+  body{background:radial-gradient(ellipse 120% 70% at 50% 100%,#425b3c 0%,#31442d 60%,#26361f 100%);
+       font-family:Roboto,"Noto Sans",sans-serif;color:#f6efe2;text-align:center;position:relative}
+  .cap{position:absolute;top:80px;left:80px;right:80px}
+  h1{margin:0;font-size:76px;line-height:1.08;font-weight:700;letter-spacing:-1px}
+  h1 em{font-style:normal;color:#e3bf88}
+  p{margin:26px 0 0;font-size:38px;line-height:1.3;font-weight:400;color:#d9d3c4}
+  .phone{position:absolute;left:50%;top:370px;transform:translateX(-50%);
+         padding:16px;border-radius:72px;background:#151a13;
+         box-shadow:0 0 0 3px #4d5c47,0 40px 90px rgba(0,0,0,.45)}
+  .phone img{display:block;width:670px;border-radius:58px}
+</style></head><body>
+  <div class="cap"><h1 id="t"></h1><p id="s"></p></div>
+  <div class="phone"><img id="i"></div>
+<script>
+  const q=new URLSearchParams(location.search);
+  document.getElementById('t').innerHTML=q.get('t');
+  document.getElementById('s').textContent=q.get('s');
+  document.getElementById('i').src=q.get('i');
+</script></body></html>
