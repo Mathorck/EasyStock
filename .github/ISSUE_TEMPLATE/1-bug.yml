@@ -1,0 +1,60 @@
+name: 🐛 Bug
+description: Quelque chose ne marche pas / Something doesn't work
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de ton aide ! Tu peux écrire en français, en anglais ou en allemand. / Thanks! Write in French, English or German.
+
+        ⚠️ Cette page est publique : pas de données personnelles, de mot de passe ni de QR code de sauvegarde. / This page is public: no personal data, password or backup QR code.
+  - type: textarea
+    id: what
+    attributes:
+      label: Que s'est-il passé ? / What happened?
+      description: Dis aussi ce que tu attendais. / Also say what you expected.
+      placeholder: J'ai retiré 2 vis, mais la quantité n'a pas changé. Elle aurait dû passer de 10 à 8.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Comment refaire le bug ? / How can we reproduce it?
+      placeholder: |
+        1. J'ouvre l'onglet Stock
+        2. J'appuie sur un article
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: À quelle fréquence ? / How often?
+      options:
+        - À chaque fois / Every time
+        - Parfois / Sometimes
+        - Une seule fois / Only once
+        - Je ne sais pas / I don't know
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Téléphone et version d'Android / Phone and Android version
+      placeholder: Pixel 8, Android 16
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version d'EasyStock / EasyStock version
+      description: Dans Paramètres > À propos et infos de l'app. / In Settings > About and app info.
+      placeholder: 1.0.1
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Captures d'écran ou autres détails / Screenshots or other details
+      description: Glisse les images ici. Si c'est un problème de scan, indique le type de tag NFC. / Drop images here. For a scan problem, give the NFC tag type.

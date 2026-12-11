@@ -1,0 +1,48 @@
+name: 💬 Avis de testeur / Tester feedback
+description: Donner ton avis après avoir essayé l'app / Share your opinion after trying the app
+title: "[Avis] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ton avis honnête nous aide, même s'il est négatif. Cette page est publique : pas de données personnelles.
+        Your honest opinion helps, even if negative. This page is public: no personal data.
+  - type: dropdown
+    id: ease
+    attributes:
+      label: L'app est-elle facile à utiliser ? / Is the app easy to use?
+      options:
+        - 5 - Très facile / Very easy
+        - 4 - Plutôt facile / Rather easy
+        - 3 - Moyen / Average
+        - 2 - Plutôt difficile / Rather hard
+        - 1 - Très difficile / Very hard
+    validations:
+      required: true
+  - type: checkboxes
+    id: tested
+    attributes:
+      label: Qu'as-tu testé ? / What did you try?
+      options:
+        - label: Créer un article / Create an article
+        - label: Ajouter, retirer ou déplacer du stock / Add, remove or move stock
+        - label: Recherche et filtres / Search and filters
+        - label: Emplacements / Locations
+        - label: Scanner un tag NFC / Scan an NFC tag
+        - label: Inventaire / Stock review
+        - label: Sauvegarde ou transfert / Backup or transfer
+  - type: textarea
+    id: good
+    attributes:
+      label: Qu'est-ce qui t'a plu ? / What did you like?
+  - type: textarea
+    id: bad
+    attributes:
+      label: Qu'est-ce qui t'a gêné ou semblé peu clair ? / What was annoying or unclear?
+    validations:
+      required: true
+  - type: input
+    id: use
+    attributes:
+      label: Pour quoi utiliserais-tu EasyStock ? / What would you use EasyStock for?
+      placeholder: Atelier, association, maison... / Workshop, club, home...

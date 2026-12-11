@@ -1,0 +1,27 @@
+name: 💡 Idée / Idea
+description: Proposer une amélioration ou une nouvelle fonction / Suggest an improvement or a new feature
+title: "[Idée] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tu peux écrire en français, en anglais ou en allemand. / Write in French, English or German.
+  - type: textarea
+    id: need
+    attributes:
+      label: Qu'est-ce qui te manque ou te gêne ? / What is missing or annoying?
+      placeholder: Je perds du temps à chercher les articles que j'utilise tous les jours.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Quelle est ton idée ? / What is your idea?
+      placeholder: Pouvoir mettre des articles en favoris, en haut de la liste.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Croquis, captures d'écran ou exemples / Sketches, screenshots or examples
